@@ -7,7 +7,7 @@ Documentation of HiSilicon's custom IP block for SPI NAND flash can be found [he
 Additional stuff in the sidebar.
 
 Here's some other useful repositories:
-* [hisi-initregtable-parser](https://github.com/kakigate/hisi-initregtable-parser) - The vendor's U-Boot code has an `init_registers()` function that will iterate over a register table appended to U-Boot to set a bunch of the registers. Useful for finding out what vendor is doing to init the SoC.
+* [hisi-initregtable-go-parser](https://github.com/OpenHisiIpCam/hisi-initregtable-go-parser) - The vendor's U-Boot code has an `init_registers()` function that will iterate over a register table appended to U-Boot to set a bunch of the registers. Useful for finding out what vendor is doing to init the SoC.
 * [registers-description](https://github.com/OpenHisiIpCam/registers-description), which is a repo of HiSilicon SystemRDL files, and a convenient web UI for documented registers. This is a WIP, and there's going to be missing information, but they take PRs (like the one I did).
 
 
