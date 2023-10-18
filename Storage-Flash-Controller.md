@@ -1,5 +1,7 @@
 HiSilicon uses a custom storage flash controller. This is a controller that facilitates NAND data access over SPI.
 
+The SDK uses a driver called `hisfc350` (same name for U-Boot and Linux) to drive this IP block.
+
 **Note**: The data on this page is currently only accurate for the `Hi3520D`, as that's the primary focus of my
 research.
 
