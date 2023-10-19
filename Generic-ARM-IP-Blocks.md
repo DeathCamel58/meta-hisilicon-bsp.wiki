@@ -11,7 +11,9 @@ you've encountered during your work. File a PR, and I'd love to update this!
 When working on the `Hi3520D`, I found out that all the UART registers
 are [`ARM PL011`](https://developer.arm.com/documentation/ddi0183/g/) devices.
 
-### Known Addresses:
+<details>
+
+<summary>Known Addresses</summary>
 
 | Chip                          | Start Address | End Address  | Name  | Remarks                                                                    |
 |-------------------------------|---------------|--------------|-------|----------------------------------------------------------------------------|
@@ -56,12 +58,16 @@ are [`ARM PL011`](https://developer.arm.com/documentation/ddi0183/g/) devices.
 | `Hi3535`                      | `0x200A0000`  | `0x200AFFFF` | UART2 |                                                                            |
 | `Hi3535`                      | `0x200B0000`  | `0x200BFFFF` | UART3 |                                                                            |
 
+</details>
+
 ## Timers
 
 When working on the `Hi3520D`, I found out that all the timers on this SoC
 are [`ARM SP804`](https://developer.arm.com/documentation/ddi0271/latest/) devices.
 
-### Known Addresses:
+<details>
+
+<summary>Known Addresses</summary>
 
 | Chip                         | Start Address | End Address  | Name     |
 |------------------------------|---------------|--------------|----------|
@@ -96,12 +102,16 @@ are [`ARM SP804`](https://developer.arm.com/documentation/ddi0271/latest/) devic
 | `Hi3535`                     | `0x20130000`  | `0x2013FFFF` | Timer4/5 |
 | `Hi3535`                     | `0x20140000`  | `0x2014FFFF` | Timer6/7 |
 
+</details>
+
 ## Watchdog
 
 When working on the `Hi3520D`, I found out that the watchdog on this SoC is
 an [`ARM SP805`](https://developer.arm.com/documentation/ddi0270/b/) device.
 
-### Known Addresses:
+<details>
+
+<summary>Known Addresses</summary>
 
 | Chip                         | Start Address | End Address  | Name     |
 |------------------------------|---------------|--------------|----------|
@@ -115,3 +125,5 @@ an [`ARM SP805`](https://developer.arm.com/documentation/ddi0270/b/) device.
 | `Hi3520`/`Hi3515A`/`Hi3515C` | `0x20040000`  | `0x2004FFFF` | WatchDog |
 | `Hi3531`                     | `0x20040000`  | `0x2004FFFF` | WatchDog |
 | `Hi3535`                     | `0x20040000`  | `0x2004FFFF` | WatchDog |
+
+</details>
