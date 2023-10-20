@@ -74,6 +74,12 @@ registers are read and combined, the value of SC_SYSID, namely, 0x3518_0100, is 
 | Hi3531                  | `0x00`                   | `0x01`                   | `0x31`   | `0x35`   |
 | Hi3535                  | `0x00`                   | `0x01`                   | `0x35`   | `0x35`   |
 
+*NOTE*: U-Boot supports the following SoC's, but I can't find the datasheets for them, so I can't verify if they use the same offset, registers, etc. If I could verify this, I could take my driver below, send it upstream, and enable automatic chip identification on those devices.
+* Hi3660
+* Hi3798CV200
+* Hi3798MV200 <- Due to the `M` in this chip, it can't be stored the same way as the other chips in `SYSID1`.
+* Hi6220
+
 <details>
 
 <summary>U-Boot Driver for determining which which it's running on</summary>
