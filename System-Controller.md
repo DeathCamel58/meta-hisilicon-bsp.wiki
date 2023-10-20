@@ -73,3 +73,138 @@ registers are read and combined, the value of SC_SYSID, namely, 0x3518_0100, is 
 | Hi3520D/Hi3515A/Hi3515C | `0x00`                   | `0x01`                   | `0x20`   | `0x35`   |
 | Hi3531                  | `0x00`                   | `0x01`                   | `0x31`   | `0x35`   |
 | Hi3535                  | `0x00`                   | `0x01`                   | `0x35`   | `0x35`   |
+
+<details>
+
+<summary>U-Boot Driver for determining which which it's running on</summary>
+
+```c
+// SPDX-License-Identifier: GPL-2.0+
+
+#include <common.h>
+#include <dm.h>
+#include <soc.h>
+#include <common.h>
+#include <malloc.h>
+
+#include <asm/io.h>
+
+// Ref: https://github.com/DeathCamel58/meta-hisilicon-bsp/wiki/System-Controller#system-id-registers
+
+#define SCSYSID0 0x0
+#define SCSYSID1 0x4
+#define SCSYSID2 0x8
+#define SCSYSID3 0xC
+
+struct soc_hisilicon_plat {
+    const char *family;
+    const char *revision;
+};
+
+/**
+ * Returns the family of the chip. This is stored in SYSID2 and SYSID3 registers.
+ * @param idreg2 The SYSID2 value
+ * @param idreg3 The SYSID3 value
+ */
+static const char *get_family_string(u32 idreg2, u32 idreg3) {
+    char *buffer = (char *)malloc(7);
+
+    snprintf(buffer, 7, "Hi%02x%02x", idreg3, idreg2);
+
+    return buffer;
+}
+
+/**
+ * Returns the revision of the chip. This is stored in SYSID1 register.
+ * @param idreg0 The SYSID0 value
+ * @param idreg1 The SYSID1 value
+ */
+static const char *get_rev_string(u32 idreg0, u32 idreg1) {
+    char *buffer = (char *)malloc(7);
+
+    // Get the processor version letter, or a space if none
+    u8 letter = ((idreg1 >> 4) & 0xF) ? ((idreg1 >> 4) & 0xF) : 0x0;
+
+    // Build the processor version number
+    if (letter) {
+        snprintf(buffer, 7, "%x V%01x%02x", letter, (idreg1 & 0xF), idreg0);
+    } else {
+        snprintf(buffer, 7, " V%01x%02x", (idreg1 & 0xF), idreg0);
+    }
+
+    return buffer;
+}
+
+static int soc_hisilicon_get_family(struct udevice *dev, char *buf, int size) {
+    struct soc_hisilicon_plat *plat = dev_get_plat(dev);
+
+    snprintf(buf, size, "%s", plat->family);
+
+    return 0;
+}
+
+static int soc_hisilicon_get_revision(struct udevice *dev, char *buf, int size) {
+    struct soc_hisilicon_plat *plat = dev_get_plat(dev);
+
+    snprintf(buf, size, "%s", plat->revision);
+
+    return 0;
+}
+
+static const struct soc_ops soc_hisilicon_ops = {
+        .get_family = soc_hisilicon_get_family,
+        .get_revision = soc_hisilicon_get_revision,
+};
+
+int soc_hisilicon_probe(struct udevice *dev) {
+    struct soc_hisilicon_plat *plat = dev_get_plat(dev);
+    u32 idreg0, idreg1, idreg2, idreg3;
+    void *idreg_addr;
+
+    idreg_addr = dev_read_addr_ptr(dev);
+    if (!idreg_addr)
+        return -EINVAL;
+
+    printf("\t%s:\t0x%p\n", "idreg_addr", idreg_addr);
+
+    // Ref: https://github.com/DeathCamel58/meta-hisilicon-bsp/wiki/System-Controller#register-offsets
+    // TODO: Remove the hardcoded address
+    idreg0 = readl(idreg_addr + SCSYSID0 + 0x20050000);
+    idreg1 = readl(idreg_addr + SCSYSID1 + 0x20050000);
+    idreg2 = readl(idreg_addr + SCSYSID2 + 0x20050000);
+    idreg3 = readl(idreg_addr + SCSYSID3 + 0x20050000);
+
+    plat->family = get_family_string(idreg2, idreg3);
+    plat->revision = get_rev_string(idreg0, idreg1);
+
+    return 0;
+}
+
+static const struct udevice_id soc_hisilicon_ids[] = {
+        {.compatible = "hisilicon,hi3511-chipid"},
+        {.compatible = "hisilicon,hi3512-chipid"},
+        {.compatible = "hisilicon,hi3515-chipid"},
+        {.compatible = "hisilicon,hi3515a-chipid"},
+        {.compatible = "hisilicon,hi3515c-chipid"},
+        {.compatible = "hisilicon,hi3516-chipid"},
+        {.compatible = "hisilicon,hi3516cv300-chipid"},
+        {.compatible = "hisilicon,hi3518-chipid"},
+        {.compatible = "hisilicon,hi3520-chipid"},
+        {.compatible = "hisilicon,hi3520d-chipid"},
+        {.compatible = "hisilicon,hi3531-chipid"},
+        {.compatible = "hisilicon,hi3535-chipid"},
+        {}
+};
+
+U_BOOT_DRIVER(soc_hisilicon) = {
+        .name           = "soc_hisilicon",
+        .id             = UCLASS_SOC,
+        .ops        = &soc_hisilicon_ops,
+        .of_match       = soc_hisilicon_ids,
+        .probe          = soc_hisilicon_probe,
+        .plat_auto    = sizeof(struct soc_hisilicon_plat),
+};
+
+```
+
+</details>
