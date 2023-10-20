@@ -84,6 +84,7 @@ registers are read and combined, the value of SC_SYSID, namely, 0x3518_0100, is 
 
 <summary>U-Boot Driver for determining which which it's running on</summary>
 
+### Driver
 ```c
 // SPDX-License-Identifier: GPL-2.0+
 
@@ -97,25 +98,28 @@ registers are read and combined, the value of SC_SYSID, namely, 0x3518_0100, is 
 
 // Ref: https://github.com/DeathCamel58/meta-hisilicon-bsp/wiki/System-Controller#system-id-registers
 
+// Ref: https://github.com/DeathCamel58/meta-hisilicon-bsp/wiki/System-Controller#register-offsets
 #define SCSYSID0 0x0
 #define SCSYSID1 0x4
 #define SCSYSID2 0x8
 #define SCSYSID3 0xC
 
-struct soc_hisilicon_plat {
+struct soc_hisilicon_plat
+{
     const char *family;
     const char *revision;
 };
 
 /**
- * Returns the family of the chip. This is stored in SYSID2 and SYSID3 registers.
+ * Returns the family of the chip. This is stored in SYSID1, SYSID2, and SYSID3 registers.
+ * @param idreg1 The SYSID1 value
  * @param idreg2 The SYSID2 value
  * @param idreg3 The SYSID3 value
  */
-static const char *get_family_string(u32 idreg2, u32 idreg3) {
-    char *buffer = (char *)malloc(7);
+static const char *get_family_string(u32 idreg1, u32 idreg2, u32 idreg3) {
+    char *buffer = (char *) malloc(8);
 
-    snprintf(buffer, 7, "Hi%02x%02x", idreg3, idreg2);
+    snprintf(buffer, 8, "Hi%02X%02X%X", idreg3, idreg2, ((idreg1 >> 0x4) & 0xF));
 
     return buffer;
 }
@@ -126,17 +130,9 @@ static const char *get_family_string(u32 idreg2, u32 idreg3) {
  * @param idreg1 The SYSID1 value
  */
 static const char *get_rev_string(u32 idreg0, u32 idreg1) {
-    char *buffer = (char *)malloc(7);
+    char *buffer = (char *) malloc(7);
 
-    // Get the processor version letter, or a space if none
-    u8 letter = ((idreg1 >> 4) & 0xF) ? ((idreg1 >> 4) & 0xF) : 0x0;
-
-    // Build the processor version number
-    if (letter) {
-        snprintf(buffer, 7, "%x V%01x%02x", letter, (idreg1 & 0xF), idreg0);
-    } else {
-        snprintf(buffer, 7, " V%01x%02x", (idreg1 & 0xF), idreg0);
-    }
+    snprintf(buffer, 7, "V%01X%02X", (idreg1 & 0xF), idreg0);
 
     return buffer;
 }
@@ -171,34 +167,34 @@ int soc_hisilicon_probe(struct udevice *dev) {
     if (!idreg_addr)
         return -EINVAL;
 
-    printf("\t%s:\t0x%p\n", "idreg_addr", idreg_addr);
+    idreg0 = readl(idreg_addr + SCSYSID0);
+    idreg1 = readl(idreg_addr + SCSYSID1);
+    idreg2 = readl(idreg_addr + SCSYSID2);
+    idreg3 = readl(idreg_addr + SCSYSID3);
 
-    // Ref: https://github.com/DeathCamel58/meta-hisilicon-bsp/wiki/System-Controller#register-offsets
-    // TODO: Remove the hardcoded address
-    idreg0 = readl(idreg_addr + SCSYSID0 + 0x20050000);
-    idreg1 = readl(idreg_addr + SCSYSID1 + 0x20050000);
-    idreg2 = readl(idreg_addr + SCSYSID2 + 0x20050000);
-    idreg3 = readl(idreg_addr + SCSYSID3 + 0x20050000);
-
-    plat->family = get_family_string(idreg2, idreg3);
+    plat->family = get_family_string(idreg1, idreg2, idreg3);
     plat->revision = get_rev_string(idreg0, idreg1);
 
     return 0;
 }
 
 static const struct udevice_id soc_hisilicon_ids[] = {
-        {.compatible = "hisilicon,hi3511-chipid"},
-        {.compatible = "hisilicon,hi3512-chipid"},
-        {.compatible = "hisilicon,hi3515-chipid"},
-        {.compatible = "hisilicon,hi3515a-chipid"},
-        {.compatible = "hisilicon,hi3515c-chipid"},
-        {.compatible = "hisilicon,hi3516-chipid"},
-        {.compatible = "hisilicon,hi3516cv300-chipid"},
-        {.compatible = "hisilicon,hi3518-chipid"},
-        {.compatible = "hisilicon,hi3520-chipid"},
-        {.compatible = "hisilicon,hi3520d-chipid"},
-        {.compatible = "hisilicon,hi3531-chipid"},
-        {.compatible = "hisilicon,hi3535-chipid"},
+        { .compatible = "hisilicon,hi3511-chipid" },
+        { .compatible = "hisilicon,hi3512-chipid" },
+        { .compatible = "hisilicon,hi3515-chipid" },
+        { .compatible = "hisilicon,hi3515a-chipid" },
+        { .compatible = "hisilicon,hi3515c-chipid" },
+        { .compatible = "hisilicon,hi3516-chipid" },
+        { .compatible = "hisilicon,hi3516cv300-chipid" },
+        { .compatible = "hisilicon,hi3518-chipid" },
+        { .compatible = "hisilicon,hi3520-chipid" },
+        { .compatible = "hisilicon,hi3520d-chipid" },
+        { .compatible = "hisilicon,hi3531-chipid" },
+        { .compatible = "hisilicon,hi3535-chipid" },
+//        { .compatible = "hisilicon,hi3660-chipid" },
+//        { .compatible = "hisilicon,hi3798cv200-chipid" },
+//        { .compatible = "hisilicon,hi3798mv200-chipid" }, // TODO: Figure out how the MV200 stores the chip id, as `M` isn't valid hex
+//        { .compatible = "hisilicon,hi6220-chipid" },
         {}
 };
 
@@ -210,7 +206,30 @@ U_BOOT_DRIVER(soc_hisilicon) = {
         .probe          = soc_hisilicon_probe,
         .plat_auto    = sizeof(struct soc_hisilicon_plat),
 };
+```
 
+### Device Tree Node
+```c
+chipid@20050ee0 {
+    compatible = "hisilicon,hi3520d-chipid"; // Or another compatible string in the driver
+    reg = <0x20050ee0 0x10>;
+};
+```
+
+### Device Tree Child Node
+```c
+sysctl: system-controller@20050000 {
+    compatible = "hisilicon,hi3520d-sysctrl", "syscon", "simple-mfd";
+    reg = <0x20050000 0x1000>;
+    #address-cells = <1>;
+    #size-cells = <1>;
+    ranges = <0x0 0x20050000 0x1000>;
+
+    chipid@ee0 {
+        compatible = "hisilicon,hi3520d-chipid"; // Or another compatible string in the driver
+        reg = <0xee0 0x10>;
+    };
+};
 ```
 
 </details>
