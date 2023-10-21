@@ -1,12 +1,20 @@
 Pin multiplexing is essentially using a single pin of the IC to connect to different internal IC peripherals. You choose
 which device to connect to the pin, then the IC switches the function of that pin.
 
-## Base Addresses
+## Register Address by SoC
 
-| Chip      | Start Address | End Address  |
-|-----------|---------------|--------------|
-| `Hi3518`  | `0x200F0000`  | `0x200FFFFF` |
-| `Hi3520D` | `0x200F0000`  | `0x200FFFFF` |
+| CPU Name                | Start Address | End Address  |
+|-------------------------|---------------|--------------|
+| Hi3511/Hi3512           | `0xB0010000`  | `0xB001FFFF` |
+| Hi3515                  | `0x200F0000`  | `0x200FFFFF` |
+| Hi3516                  | `0x200F0000`  | `0x200FFFFF` |
+| Hi3516CV300             | `0x12040000`  | `0x120407FF` |
+| Hi3518                  | `0x200F0000`  | `0x200FFFFF` |
+| Hi3519V100              | `0x12040000`  | `0x120407FF` |
+| Hi3520                  | `0x200F0000`  | `0x200FFFFF` |
+| Hi3520D/Hi3515A/Hi3515C | `0x200F0000`  | `0x200FFFFF` |
+| Hi3531                  | `0x200F0000`  | `0x200FFFFF` |
+| Hi3535                  | `0x200F0000`  | `0x200FFFFF` |
 
 TODO: Document the other known ones
 
