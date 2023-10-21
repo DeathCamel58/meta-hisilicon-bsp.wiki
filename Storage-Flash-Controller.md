@@ -38,6 +38,21 @@ SFC application block diagram
 
 </details>
 
+## Register Address by SoC
+
+| CPU Name                | Start Address                          | End Address                            |
+|-------------------------|----------------------------------------|----------------------------------------|
+| Hi3511/Hi3512           | Couldn't find, may not be on this chip | Couldn't find, may not be on this chip |
+| Hi3515                  | Couldn't find, may not be on this chip | Couldn't find, may not be on this chip |
+| Hi3516                  | `0x10010000`                           | `0x1001FFFF`                           |
+| Hi3516CV300             | Couldn't find, may not be on this chip | Couldn't find, may not be on this chip |
+| Hi3518                  | `0x10010000`                           | `0x1001FFFF`                           |
+| Hi3519V100              | Couldn't find, may not be on this chip | Couldn't find, may not be on this chip |
+| Hi3520                  | Couldn't find, may not be on this chip | Couldn't find, may not be on this chip |
+| Hi3520D/Hi3515A/Hi3515C | `0x10010000`                           | `0x1001FFFF`                           |
+| Hi3531                  | `0x10010000`                           | `0x1001FFFF`                           |
+| Hi3535                  | `0x10010000`                           | `0x1001FFFF`                           |
+
 ## Register Overview
 
 | Address      | Register                                    | Description                                         |
