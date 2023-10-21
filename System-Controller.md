@@ -7,6 +7,21 @@ peripherals.
 From what I've seen, the offset of these registers are the same across all chips. However, many chips implement
 additional registers as well.
 
+## Register Address by SoC
+
+| CPU Name                | Start Address | End Address  |
+|-------------------------|---------------|--------------|
+| Hi3511/Hi3512           | `0x101E0000`  | `0x1001EFFF` |
+| Hi3515                  | `0x20050000`  | `0x2005FFFF` |
+| Hi3516                  | `0x20050000`  | `0x2005FFFF` |
+| Hi3516CV300             | `0x12020000`  | `0x1202FFFF` |
+| Hi3518                  | `0x20050000`  | `0x2005FFFF` |
+| Hi3519V100              | `0x12020000`  | `0x1202FFFF` |
+| Hi3520                  | `0x20050000`  | `0x2005FFFF` |
+| Hi3520D/Hi3515A/Hi3515C | `0x20050000`  | `0x2005FFFF` |
+| Hi3531                  | `0x20050000`  | `0x2005FFFF` |
+| Hi3535                  | `0x20050000`  | `0x2005FFFF` |
+
 ## System Control Register
 
 Offset: `0x0`
