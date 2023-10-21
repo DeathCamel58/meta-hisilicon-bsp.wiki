@@ -11,7 +11,7 @@ additional registers as well.
 
 | CPU Name                | Start Address | End Address  |
 |-------------------------|---------------|--------------|
-| Hi3511/Hi3512           | `0x101E0000`  | `0x1001EFFF` |
+| Hi3511/Hi3512           | `0x101E0000`  | `0x101E0FFF` |
 | Hi3515                  | `0x20050000`  | `0x2005FFFF` |
 | Hi3516                  | `0x20050000`  | `0x2005FFFF` |
 | Hi3516CV300             | `0x12020000`  | `0x1202FFFF` |
